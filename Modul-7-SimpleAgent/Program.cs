@@ -1,7 +1,9 @@
+using System.ClientModel;
 using Anthropic;
 using Microsoft.Extensions.AI;
 using Modul_7_SimpleAgent;
-using OllamaSharp;
+using OpenAI;
+using OpenAI.Embeddings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +12,9 @@ builder.Services.AddOpenApi();
 
 // Arama yerelde (bedava)
 builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
-    new OllamaApiClient(new Uri("http://localhost:11434"), "bge-m3"));
+    new EmbeddingClient("text-embedding-bge-m3", new ApiKeyCredential("lm-studio"),
+            new OpenAIClientOptions { Endpoint = new Uri("http://localhost:1234/v1") })
+        .AsIEmbeddingGenerator());
 
 // Cevap Claude'da. AsBuilder -> UseFunctionInvocation -> Build zinciri Modul 4'ten.
 builder.Services.AddSingleton<IChatClient>(

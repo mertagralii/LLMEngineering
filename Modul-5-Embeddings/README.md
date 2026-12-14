@@ -40,21 +40,22 @@ GET /search?q=...      →  sorgu vektörü    [her istekte]
 ## 🔧 1. Gerekli paketler
 
 ```bash
-dotnet add package OllamaSharp
+dotnet add package Microsoft.Extensions.AI.OpenAI
 ```
 
 Tek paket. `Microsoft.Extensions.AI.Abstractions` transitif geliyor; `IEmbeddingGenerator` ve `Embedding<T>` oradan.
 
-**Ollama kurulumu:**
+**LM Studio kurulumu:**
 ```bash
-ollama pull bge-m3
+lms get https://huggingface.co/ggml-org/bge-m3-Q8_0-GGUF
+lms server start
 ```
 
 `nomic-embed-text` **kullanma** — Türkçe'de çalışmıyor, aşağıda ölçümü var.
 
 ## ⚙️ 2. Ayarlar
 
-API key yok. Sadece Ollama'nın açık olması gerekiyor (`localhost:11434`).
+API key yok. Sadece LM Studio server'ının açık olması gerekiyor (`localhost:1234`).
 
 `.csproj`'a bir satır — corpus'un `bin/`'e kopyalanması için:
 
@@ -68,7 +69,9 @@ API key yok. Sadece Ollama'nın açık olması gerekiyor (`localhost:11434`).
 
 ```csharp
 builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
-    new OllamaApiClient(new Uri("http://localhost:11434"), "bge-m3"));
+    new EmbeddingClient("text-embedding-bge-m3", new ApiKeyCredential("lm-studio"),
+            new OpenAIClientOptions { Endpoint = new Uri("http://localhost:1234/v1") })
+        .AsIEmbeddingGenerator());
 ```
 
 `<string, Embedding<float>>` = **ne veriyorum, ne alıyorum**. `Dictionary<string, int>` gibi düşün.

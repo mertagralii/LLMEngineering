@@ -38,7 +38,7 @@ Her modülün README'si aynı düzende: *Nedir → Nasıl çalışır → Paketl
 | Dil / runtime | C# / .NET 10 | Ana stack'im |
 | LLM soyutlaması | `Microsoft.Extensions.AI` (`IChatClient`, `IEmbeddingGenerator`) | Sağlayıcı-bağımsız; provider değişse kod değişmiyor |
 | Chat modeli | Claude API — resmî `Anthropic` NuGet paketi | `claude-haiku-4-5` (ucuz ve hızlı) |
-| Embedding | Ollama `bge-m3` — yerel, ücretsiz | Anthropic embedding vermiyor; ayrıca Türkçe'de `nomic`'ten çok daha iyi (Modül 5'te ölçüldü) |
+| Embedding | LM Studio `bge-m3` — yerel, ücretsiz | Anthropic embedding vermiyor; ayrıca Türkçe'de `nomic`'ten çok daha iyi (Modül 5'te ölçüldü) |
 | Veritabanı | EF Core + SQLite | Modül 4'te function calling için |
 
 ## Proje tipleri
@@ -64,8 +64,8 @@ Her modülün kendi README'sinde ayrıntısı var. Genel akış:
 #    yazan yere kendi key'ini yapıştır.
 
 # 2. Embedding kullanan modüller için (5, 6, 7)
-ollama pull bge-m3
-ollama serve
+lms get https://huggingface.co/ggml-org/bge-m3-Q8_0-GGUF
+lms server start
 
 # 3. Çalıştır
 dotnet run --project Modul-6-SimpleRag

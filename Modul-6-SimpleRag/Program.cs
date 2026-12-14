@@ -1,12 +1,16 @@
+using System.ClientModel;
 using Anthropic;
 using Microsoft.Extensions.AI;
-using OllamaSharp;
+using OpenAI;
+using OpenAI.Embeddings;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Iki saglayici: arama yerelde (bedava), cevap Claude'da (ucretli).
 builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
-    new OllamaApiClient(new Uri("http://localhost:11434"), "bge-m3"));
+    new EmbeddingClient("text-embedding-bge-m3", new ApiKeyCredential("lm-studio"),
+            new OpenAIClientOptions { Endpoint = new Uri("http://localhost:1234/v1") })
+        .AsIEmbeddingGenerator());
 
 builder.Services.AddSingleton<IChatClient>(
     new AnthropicClient { ApiKey = "BURAYA_ANTHROPIC_CONSOLDAN_ALINAN_KEYI_YERLESTIR" }

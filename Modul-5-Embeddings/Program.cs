@@ -1,12 +1,16 @@
+using System.ClientModel;
 using Microsoft.Extensions.AI;
-using OllamaSharp;
+using OpenAI;
+using OpenAI.Embeddings;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // <string, Embedding<float>> = ne veriyorum, ne aliyorum. IChatClient'in embedding karsiligi.
 // Singleton: durumsuz, her istekte yeni baglanti kurmaya gerek yok.
 builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
-    new OllamaApiClient(new Uri("http://localhost:11434"), "bge-m3"));
+    new EmbeddingClient("text-embedding-bge-m3", new ApiKeyCredential("lm-studio"),
+            new OpenAIClientOptions { Endpoint = new Uri("http://localhost:1234/v1") })
+        .AsIEmbeddingGenerator());
 
 var app = builder.Build();
 
