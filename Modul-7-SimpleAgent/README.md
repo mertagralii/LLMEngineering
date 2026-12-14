@@ -64,11 +64,13 @@ TUR 5 → Claude:   araç yok, düz metin → DÖNGÜ BİTER
 ```bash
 dotnet new webapi -n Modul-7-SimpleAgent --use-controllers
 dotnet add package Anthropic
-dotnet add package OllamaSharp
+dotnet add package Microsoft.Extensions.AI
+dotnet add package Microsoft.Extensions.AI.OpenAI
 ```
 
 ```bash
-ollama pull bge-m3
+lms get https://huggingface.co/ggml-org/bge-m3-Q8_0-GGUF
+lms server start
 ```
 
 ## ⚙️ 2. Ayarlar
@@ -84,7 +86,7 @@ ollama pull bge-m3
 ### Çalıştırma
 
 ```bash
-ollama serve                              # açık değilse
+lms server start                          # açık değilse
 dotnet run --project Modul-7-SimpleAgent
 ```
 

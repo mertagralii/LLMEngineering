@@ -12,7 +12,7 @@ Claude senin şirket politikanı, README'lerini, sözleşmelerini bilmiyor. Ama 
 
 | Katman | Nerede | Maliyet |
 |---|---|---|
-| Arama (embedding) | Ollama `bge-m3`, yerelde | **$0.00** |
+| Arama (embedding) | LM Studio `bge-m3`, yerelde | **$0.00** |
 | Cevap üretimi | Claude API `claude-haiku-4-5` | ücretli |
 
 ### Dört kavram
@@ -22,7 +22,7 @@ Claude senin şirket politikanı, README'lerini, sözleşmelerini bilmiyor. Ama 
 | **Chunking** | Belgeyi anlamlı parçalara bölmek. `##` başlıklarından, elle — kütüphane yok |
 | **Kaynak takibi** | Her parçanın nereden geldiği: `dosya.md#Başlık`. Cevapla birlikte döner |
 | **RAG prompt'u** | Bulunan parçaları `<chunk id="1" source="...">` etiketleriyle modele vermek |
-| **İki provider** | `IEmbeddingGenerator` → Ollama, `IChatClient` → Anthropic |
+| **İki provider** | `IEmbeddingGenerator` → LM Studio, `IChatClient` → Anthropic |
 
 💡 **Kısacası:** Embedding "getir" der, model "bu işe yarar mı" der. RAG bu iş bölümünün adı.
 
@@ -44,14 +44,15 @@ POST /ask  →  soruyu embed'le  →  cosine hesabı           [her istekte]
 
 ```bash
 dotnet add package Anthropic
-dotnet add package OllamaSharp
+dotnet add package Microsoft.Extensions.AI.OpenAI
 ```
 
 İkisi de `Microsoft.Extensions.AI.Abstractions`'ı transitif getiriyor — `IChatClient` ve `IEmbeddingGenerator` oradan.
 
-**Ollama:**
+**LM Studio:**
 ```bash
-ollama pull bge-m3
+lms get https://huggingface.co/ggml-org/bge-m3-Q8_0-GGUF
+lms server start
 ```
 
 ## ⚙️ 2. Ayarlar
@@ -76,7 +77,7 @@ System.IO.DirectoryNotFoundException: Could not find a part of the path
 ### Çalıştırma
 
 ```bash
-ollama serve                              # açık değilse
+lms server start                          # açık değilse
 dotnet run --project Modul-6-SimpleRag
 ```
 
@@ -111,12 +112,16 @@ curl -X POST http://localhost:5058/ask -H "Content-Type: application/json" \
 RAG'in tamamı aşağıdaki kadar. Tek belge, tek soru, **tek parça** getiriyor — Web API bile değil, düz console. Ama modülün fikri burada:
 
 ```csharp
+using System.ClientModel;
 using Anthropic;
 using Microsoft.Extensions.AI;
-using OllamaSharp;
+using OpenAI;
+using OpenAI.Embeddings;
 
 IEmbeddingGenerator<string, Embedding<float>> embedder =
-    new OllamaApiClient(new Uri("http://localhost:11434"), "bge-m3");
+    new EmbeddingClient("text-embedding-bge-m3", new ApiKeyCredential("lm-studio"),
+            new OpenAIClientOptions { Endpoint = new Uri("http://localhost:1234/v1") })
+        .AsIEmbeddingGenerator();
 
 IChatClient chat = new AnthropicClient { ApiKey = "BURAYA_ANTHROPIC_CONSOLDAN_ALINAN_KEYI_YERLESTIR" }
     .AsIChatClient("claude-haiku-4-5");
@@ -209,7 +214,9 @@ Tamamı `Program.cs` içinde, ~120 satır. Aşağıda kritik parçalar tek tek.
 
 ```csharp
 builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
-    new OllamaApiClient(new Uri("http://localhost:11434"), "bge-m3"));
+    new EmbeddingClient("text-embedding-bge-m3", new ApiKeyCredential("lm-studio"),
+            new OpenAIClientOptions { Endpoint = new Uri("http://localhost:1234/v1") })
+        .AsIEmbeddingGenerator());
 
 builder.Services.AddSingleton<IChatClient>(
     new AnthropicClient { ApiKey = "..." }.AsIChatClient("claude-haiku-4-5"));
